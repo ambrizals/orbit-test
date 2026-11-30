@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "name": "無線藍牙耳機",
+    "price": 2999,
+    "category": "音訊生活"
+  },
+  {
+    "id": 2,
+    "name": "智慧手錶",
+    "price": 8999,
+    "category": "穿戴科技"
+  },
+  {
+    "id": 3,
+    "name": "便攜式充電器",
+    "price": 1299,
+    "category": "行動配件"
+  },
+  {
+    "id": 4,
+    "name": "無線滑鼠",
+    "price": 899,
+    "category": "辦公周邊"
+  },
+  {
+    "id": 5,
+    "name": "機械鍵盤",
+    "price": 3999,
+    "category": "辦公周邊"
+  },
+  {
+    "id": 6,
+    "name": "網路攝影機",
+    "price": 2199,
+    "category": "影音設備"
+  },
+  {
+    "id": 7,
+    "name": "USB 隨身碟",
+    "price": 599,
+    "category": "行動配件"
+  },
+  {
+    "id": 8,
+    "name": "桌面擴音器",
+    "price": 1599,
+    "category": "音訊生活"
+  }
+]
