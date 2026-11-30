@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'DM Sans', 'Noto Sans TC', sans-serif;
+  color: #20231f;
+  background: #f7f8f5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --color-ink: #20231f;
+  --color-muted: #777d75;
+  --color-green: #47775b;
+  --color-green-dark: #315b43;
+  --color-coral: #e66d56;
+  --color-border: #e7e9e3;
+  --color-surface: #fff;
+  --shadow-card: 0 12px 34px rgb(34 47 36 / 7%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgb(71 119 91 / 36%);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: white;
+  background: var(--color-green);
+}
