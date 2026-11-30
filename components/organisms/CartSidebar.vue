@@ -15,7 +15,6 @@ const emit = defineEmits<{
   checkout: []
 }>()
 const currency = new Intl.NumberFormat('zh-TW')
-const forwardQuantityChange = (productId: number, change: number) => emit('update-quantity', productId, change)
 type PendingAction = { type: 'checkout' } | { type: 'remove'; productId: number; productName: string }
 const pendingAction = ref<PendingAction | null>(null)
 
@@ -33,6 +32,16 @@ const confirmationMessage = computed(() => {
 function requestRemove(productId: number) {
   const item = props.items.find((entry) => entry.product.id === productId)
   if (item) pendingAction.value = { type: 'remove', productId, productName: item.product.name }
+}
+
+function handleQuantityChange(productId: number, change: number) {
+  const item = props.items.find((entry) => entry.product.id === productId)
+  if (item && change < 0 && item.quantity + change <= 0) {
+    requestRemove(productId)
+    return
+  }
+
+  emit('update-quantity', productId, change)
 }
 
 function requestCheckout() {
@@ -74,7 +83,7 @@ function confirmPendingAction() {
               v-for="item in items"
               :key="item.product.id"
               :item="item"
-              @update-quantity="forwardQuantityChange"
+              @update-quantity="handleQuantityChange"
               @remove="requestRemove"
             />
           </div>
