@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import type { CartEntry } from '~/types/product'
 
-defineProps<{
+const props = defineProps<{
   open: boolean
   items: CartEntry[]
   total: number
@@ -15,6 +16,37 @@ const emit = defineEmits<{
 }>()
 const currency = new Intl.NumberFormat('zh-TW')
 const forwardQuantityChange = (productId: number, change: number) => emit('update-quantity', productId, change)
+type PendingAction = { type: 'checkout' } | { type: 'remove'; productId: number; productName: string }
+const pendingAction = ref<PendingAction | null>(null)
+
+const confirmationTitle = computed(() => pendingAction.value?.type === 'checkout' ? '確認結帳' : '移除商品')
+const confirmationMessage = computed(() => {
+  if (pendingAction.value?.type === 'checkout') {
+    return `確定要結帳 NT$ ${currency.format(props.total)} 嗎？確認後購物車將會清空。`
+  }
+  if (pendingAction.value?.type === 'remove') {
+    return `確定要將「${pendingAction.value.productName}」從購物車移除嗎？`
+  }
+  return ''
+})
+
+function requestRemove(productId: number) {
+  const item = props.items.find((entry) => entry.product.id === productId)
+  if (item) pendingAction.value = { type: 'remove', productId, productName: item.product.name }
+}
+
+function requestCheckout() {
+  if (props.items.length && !props.isCheckingOut) pendingAction.value = { type: 'checkout' }
+}
+
+function confirmPendingAction() {
+  const action = pendingAction.value
+  pendingAction.value = null
+  if (!action) return
+
+  if (action.type === 'checkout') emit('checkout')
+  else emit('remove', action.productId)
+}
 </script>
 
 <template>
@@ -27,7 +59,7 @@ const forwardQuantityChange = (productId: number, change: number) => emit('updat
               <p class="eyebrow">Your selection</p>
               <h2 id="cart-title">購物車</h2>
             </div>
-            <button class="icon-button" type="button" aria-label="關閉購物車" @click="emit('close')">
+            <button class="icon-button" type="button" aria-label="關閉購物車" data-confirmation-focus-fallback tabindex="-1" @click="emit('close')">
               <Icon name="close" />
             </button>
           </div>
@@ -43,7 +75,7 @@ const forwardQuantityChange = (productId: number, change: number) => emit('updat
               :key="item.product.id"
               :item="item"
               @update-quantity="forwardQuantityChange"
-              @remove="emit('remove', $event)"
+              @remove="requestRemove"
             />
           </div>
 
@@ -52,7 +84,7 @@ const forwardQuantityChange = (productId: number, change: number) => emit('updat
               <span>商品總計</span>
               <strong>NT$ {{ currency.format(total) }}</strong>
             </div>
-            <Button block :disabled="!items.length || isCheckingOut" @click="emit('checkout')">
+            <Button block :disabled="!items.length || isCheckingOut" @click="requestCheckout">
               <span v-if="isCheckingOut" class="loading-indicator" aria-hidden="true" />
               <template v-else>前往結帳</template>
             </Button>
@@ -60,6 +92,15 @@ const forwardQuantityChange = (productId: number, change: number) => emit('updat
         </aside>
       </div>
     </Transition>
+    <ConfirmationDialog
+      :open="pendingAction !== null"
+      :title="confirmationTitle"
+      :message="confirmationMessage"
+      :confirm-label="pendingAction?.type === 'checkout' ? '確認結帳' : '確認移除'"
+      :destructive="pendingAction?.type === 'remove'"
+      @cancel="pendingAction = null"
+      @confirm="confirmPendingAction"
+    />
   </Teleport>
 </template>
 
